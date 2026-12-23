@@ -1,0 +1,19 @@
+name: Build CLI + MCP
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cli:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.1
+      - uses: Swatinem/rust-cache@v2
+      - name: Build clash-verge-cli
+        run: cargo build --locked --release -p clash-verge-cli
+      - uses: actions/upload-artifact@v7
+        with:
+          name: clash-verge-cli
+          path: target/release/clash-verge-cli.exe
+          if-no-files-found: error
