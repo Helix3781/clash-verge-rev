@@ -183,6 +183,9 @@ pub(super) async fn apply(config_write: &MutexGuard<'_, ()>, patch: Patch<'_>, e
             for effect in effects.after_commit {
                 match effect {
                     AfterCommit::BackupSettings => auto_backup::publish_settings(&verge.data_arc()),
+                    AfterCommit::ConnectivityMonitor => {
+                        crate::core::connectivity_monitor::publish_settings(&verge.data_arc())
+                    }
                 }
             }
             announce(Refresh::Verge);

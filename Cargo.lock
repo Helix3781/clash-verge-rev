@@ -1238,6 +1238,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "clash-verge-cli"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "dirs 7.0.0",
+ "reqwest 0.13.5",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "clash-verge-config-render"
 version = "0.1.0"
 dependencies = [

@@ -178,7 +178,8 @@
           "themeSetting": "主题设置",
           "layoutSetting": "界面设置",
           "misc": "杂项设置",
-          "hotkeySetting": "热键设置"
+          "hotkeySetting": "热键设置",
+          "connectivityCheckSetting": "定时测联通"
         }
       },
       "advanced": {
@@ -278,6 +279,56 @@
     }
   },
   "modals": {
+    "connectivity-check": {
+      "title": "定时测联通",
+      "description": "定期检测所选代理节点的连通性，并在连通性下降时自动切换到可用的备用节点。",
+      "fields": {
+        "enable": "启用定时测联通",
+        "url": "测试网页 URL",
+        "intervalSeconds": "检测间隔",
+        "latencyThresholdMs": "延迟阈值",
+        "timeoutMs": "超时时间",
+        "mainGroup": "目标代理组",
+        "backupNodes": "备用 IP / 节点",
+        "useMainList": "主列表兜底",
+        "nodeFilter": "搜索节点",
+        "status": "运行状态",
+        "currentNode": "当前节点",
+        "selectedNode": "已选节点",
+        "lastDelay": "上次延迟",
+        "lastAction": "上次动作",
+        "lastCheckedAt": "上次检测时间",
+        "probed": "最近检测明细"
+      },
+      "tooltips": {
+        "enable": "开启后台定时连通性检测",
+        "url": "每次检测时通过代理请求的测试地址",
+        "intervalSeconds": "两次检测之间的间隔秒数",
+        "latencyThresholdMs": "单次探测耗时超过该阈值时视为质量下降",
+        "timeoutMs": "单次探测的最大等待时间",
+        "mainGroup": "要检测的代理组；选择“自动”时由程序自动选组",
+        "backupNodes": "按勾选顺序依次尝试这些备用节点",
+        "useMainList": "备用节点全部失效时，允许继续尝试主代理列表中的节点"
+      },
+      "options": {
+        "autoGroup": "自动",
+        "enabled": "已启用",
+        "disabled": "未启用",
+        "running": "检测中",
+        "idle": "空闲",
+        "probeFailed": "失败"
+      },
+      "actions": {
+        "runNow": "立即检测",
+        "clearBackupNodes": "清空"
+      },
+      "messages": {
+        "backupWarning": "备用节点全部失效且未启用主列表兜底时，将关闭系统代理 / TUN 并停止内核。",
+        "noCandidates": "没有匹配的节点",
+        "noProbed": "点击「立即检测」查看探测明细",
+        "neverChecked": "从未检测"
+      }
+    },
     "clashPort": {
       "title": "端口设置",
       "fields": {

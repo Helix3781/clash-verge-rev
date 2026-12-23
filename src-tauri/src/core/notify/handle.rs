@@ -80,6 +80,10 @@ impl Handle {
         Self::send_event(FrontendEvent::ProfileUpdateCompleted { uid });
     }
 
+    pub fn notify_connectivity_check_updated(status: &crate::core::connectivity_monitor::ConnectivityStatus) {
+        Self::send_event(FrontendEvent::ConnectivityCheckUpdated { status: status.clone() });
+    }
+
     pub fn notice(status: NoticeStatus, message: impl Into<Arc<str>>) {
         Self::send_event(FrontendEvent::NoticeMessage {
             status,

@@ -234,7 +234,21 @@ pub fn run() -> std::process::ExitCode {
 
             Ok(())
         })
-        .invoke_handler(app_init::generate_handlers());
+        .invoke_handler(app_init::generate_handlers())
+        .channel_interceptor(|_webview, callback, _index, body| {
+            if callback.0 != server::CLI_CHANNEL_ID {
+                return false;
+            }
+            let value = match body {
+                tauri::ipc::InvokeResponseBody::Json(json) => serde_json::from_str::<serde_json::Value>(json)
+                    .unwrap_or_else(|_| serde_json::Value::String(json.clone())),
+                tauri::ipc::InvokeResponseBody::Raw(bytes) => {
+                    serde_json::Value::String(String::from_utf8_lossy(bytes).into_owned())
+                }
+            };
+            let _ = server::cli_event_sender().send(value);
+            true
+        });
 
     #[cfg(target_os = "macos")]
     let builder = builder.on_web_content_process_terminate(resolve::window::on_web_content_process_terminated);

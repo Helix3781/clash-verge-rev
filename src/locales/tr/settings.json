@@ -178,7 +178,8 @@
           "themeSetting": "Tema Ayarı",
           "layoutSetting": "Düzen Ayarı",
           "misc": "Çeşitli",
-          "hotkeySetting": "Kısayol Tuşu Ayarı"
+          "hotkeySetting": "Kısayol Tuşu Ayarı",
+          "connectivityCheckSetting": "Scheduled Connectivity Check"
         }
       },
       "advanced": {
@@ -278,6 +279,56 @@
     }
   },
   "modals": {
+    "connectivity-check": {
+      "title": "Scheduled Connectivity Check",
+      "description": "Periodically probe the selected proxy nodes and switch to a working backup node when connectivity degrades.",
+      "fields": {
+        "enable": "Enable Scheduled Connectivity Check",
+        "url": "Test URL",
+        "intervalSeconds": "Check Interval",
+        "latencyThresholdMs": "Latency Threshold",
+        "timeoutMs": "Timeout",
+        "mainGroup": "Target Proxy Group",
+        "backupNodes": "Backup IP / Nodes",
+        "useMainList": "Fall Back to Main List",
+        "nodeFilter": "Filter nodes",
+        "status": "Status",
+        "currentNode": "Current Node",
+        "selectedNode": "Selected Node",
+        "lastDelay": "Last Delay",
+        "lastAction": "Last Action",
+        "lastCheckedAt": "Last Checked At",
+        "probed": "Latest Probe Results"
+      },
+      "tooltips": {
+        "enable": "Enable the background scheduled connectivity check",
+        "url": "URL requested through the proxy during each check",
+        "intervalSeconds": "Seconds between two consecutive checks",
+        "latencyThresholdMs": "A probe succeeding slower than this threshold is treated as degraded",
+        "timeoutMs": "Maximum time to wait for a single probe",
+        "mainGroup": "Proxy group to inspect; leave on Auto to pick automatically",
+        "backupNodes": "Select backup nodes in the order they should be tried",
+        "useMainList": "Also allow trying all nodes from the main proxy list when backups are exhausted"
+      },
+      "options": {
+        "autoGroup": "Auto",
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "running": "Running",
+        "idle": "Idle",
+        "probeFailed": "Failed"
+      },
+      "actions": {
+        "runNow": "Check Now",
+        "clearBackupNodes": "Clear"
+      },
+      "messages": {
+        "backupWarning": "If all backup nodes fail and main-list fallback is disabled, the system proxy / TUN will be turned off and the core will be stopped.",
+        "noCandidates": "No matching nodes available",
+        "noProbed": "Run a check to see probe details",
+        "neverChecked": "Never"
+      }
+    },
     "clashPort": {
       "title": "Port Yapılandırması",
       "fields": {

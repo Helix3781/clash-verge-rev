@@ -167,6 +167,13 @@ const misc = {
   aliases: 'misc 杂项',
 } satisfies GroupDefaults
 
+const connectivityCheck = {
+  section: 'settings.components.verge.basic.title',
+  path: 'settings.modals.connectivity-check.title',
+  dialog: 'connectivity-check',
+  aliases: 'scheduled connectivity check 定时测联通 备用节点',
+} satisfies GroupDefaults
+
 const hotkey = {
   section: 'settings.components.verge.basic.title',
   path: 'settings.modals.hotkey.title',
@@ -509,6 +516,47 @@ const settingsCatalog: readonly SettingEntry[] = [
   }),
   ...group(basic, {
     'settings.components.verge.basic.fields.hotkeySetting': 'hotkey setting ',
+    'settings.components.verge.basic.fields.connectivityCheckSetting':
+      'scheduled connectivity check 定时测联通 备用节点',
+  }),
+  ...group(connectivityCheck, {
+    'settings.modals.connectivity-check.fields.enable': {
+      aliases: 'enable scheduled connectivity check 定时测联通 开启',
+      fallback: 'settings.modals.connectivity-check.fields.status',
+    },
+    'settings.modals.connectivity-check.fields.url': {
+      aliases: 'test url 测试网页',
+      fallback: 'settings.modals.connectivity-check.fields.enable',
+    },
+    'settings.modals.connectivity-check.fields.intervalSeconds': {
+      aliases: 'interval 检测间隔',
+      fallback: 'settings.modals.connectivity-check.fields.enable',
+    },
+    'settings.modals.connectivity-check.fields.latencyThresholdMs': {
+      aliases: 'latency threshold 延迟阈值',
+      fallback: 'settings.modals.connectivity-check.fields.enable',
+    },
+    'settings.modals.connectivity-check.fields.timeoutMs': {
+      aliases: 'timeout 超时',
+      fallback: 'settings.modals.connectivity-check.fields.enable',
+    },
+    'settings.modals.connectivity-check.fields.mainGroup': {
+      aliases: 'proxy group 目标代理组',
+      fallback: 'settings.modals.connectivity-check.fields.enable',
+    },
+    'settings.modals.connectivity-check.fields.backupNodes': {
+      aliases: 'backup nodes 备用 IP 备用节点',
+      fallback: 'settings.modals.connectivity-check.fields.enable',
+    },
+    'settings.modals.connectivity-check.fields.useMainList': {
+      aliases: 'main list fallback 主列表兜底',
+      fallback: 'settings.modals.connectivity-check.fields.enable',
+    },
+    'settings.modals.connectivity-check.actions.runNow': {
+      aliases: 'run check now 立即检测',
+      prerequisite: 'settings.modals.connectivity-check.fields.enable',
+      fallback: 'settings.modals.connectivity-check.fields.status',
+    },
   }),
   ...group(hotkey, {
     'settings.modals.hotkey.functions.openOrCloseDashboard': 'hotkey viewer',

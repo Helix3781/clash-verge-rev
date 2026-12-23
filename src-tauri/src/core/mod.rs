@@ -1,6 +1,7 @@
 pub mod auto_backup;
 pub mod autostart;
 pub mod backup;
+pub mod connectivity_monitor;
 pub mod hotkey;
 pub mod lightweight;
 pub mod listener;

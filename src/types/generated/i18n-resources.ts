@@ -769,6 +769,7 @@ export interface TranslationResources {
               browse: string
             }
             fields: {
+              connectivityCheckSetting: string
               copyEnvType: string
               hotkeySetting: string
               language: string
@@ -1023,6 +1024,56 @@ export interface TranslationResources {
             saveFailed: string
           }
           title: string
+        }
+        'connectivity-check': {
+          actions: {
+            clearBackupNodes: string
+            runNow: string
+          }
+          description: string
+          fields: {
+            backupNodes: string
+            currentNode: string
+            enable: string
+            intervalSeconds: string
+            lastAction: string
+            lastCheckedAt: string
+            lastDelay: string
+            latencyThresholdMs: string
+            mainGroup: string
+            nodeFilter: string
+            probed: string
+            selectedNode: string
+            status: string
+            timeoutMs: string
+            url: string
+            useMainList: string
+          }
+          messages: {
+            backupWarning: string
+            neverChecked: string
+            noCandidates: string
+            noProbed: string
+          }
+          options: {
+            autoGroup: string
+            disabled: string
+            enabled: string
+            idle: string
+            probeFailed: string
+            running: string
+          }
+          title: string
+          tooltips: {
+            backupNodes: string
+            enable: string
+            intervalSeconds: string
+            latencyThresholdMs: string
+            mainGroup: string
+            timeoutMs: string
+            url: string
+            useMainList: string
+          }
         }
         dns: {
           dialog: {

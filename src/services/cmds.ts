@@ -16,6 +16,9 @@ import type {
   ProfileSelection,
   ProfilePatch,
   ProfileCreate,
+  ConnectivityCandidates,
+  ConnectivityCheckResult,
+  ConnectivityStatus,
 } from './bindings'
 
 export type {
@@ -29,6 +32,10 @@ export type {
   ListenerTransport,
   ListenerProbe,
   UnlockItem,
+  ConnectivityCandidates,
+  ConnectivityCheckResult,
+  ConnectivityProbe,
+  ConnectivityStatus,
 } from './bindings'
 
 export async function copyClashEnv() {
@@ -510,4 +517,16 @@ export async function checkMediaUnlock(onComplete: Channel<UnlockItem>) {
 
 export async function checkMediaUnlockItem(name: string) {
   return commands.checkMediaUnlockItem(name)
+}
+
+export async function getConnectivityStatus(): Promise<ConnectivityStatus> {
+  return commands.getConnectivityCheckStatus()
+}
+
+export async function runConnectivityCheckNow(): Promise<ConnectivityCheckResult> {
+  return commands.runConnectivityCheckNow()
+}
+
+export async function getConnectivityCandidates(): Promise<ConnectivityCandidates> {
+  return commands.getConnectivityCandidates()
 }

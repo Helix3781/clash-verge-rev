@@ -35,6 +35,9 @@ pub enum FrontendEvent<'a> {
         state: crate::core::runstate::RunStateView,
     },
     PendingFailuresChanged,
+    ConnectivityCheckUpdated {
+        status: crate::core::connectivity_monitor::ConnectivityStatus,
+    },
     #[cfg(target_os = "linux")]
     ThemeChanged {
         theme: tauri::Theme,
@@ -402,6 +405,14 @@ fn sample_frontend_events(uid: &str) -> Vec<(FrontendEvent<'_>, &'static str, se
             json!(null),
         ),
         (
+            FrontendEvent::ConnectivityCheckUpdated {
+                status: crate::core::connectivity_monitor::ConnectivityStatus::default(),
+            },
+            "verge://connectivity-check-updated",
+            serde_json::to_value(crate::core::connectivity_monitor::ConnectivityStatus::default())
+                .unwrap_or(serde_json::Value::Null),
+        ),
+        (
             FrontendEvent::ProfileChanged {
                 current_profile_id: uid,
             },
@@ -453,6 +464,7 @@ frontend_events! {
     profile_completed: ProfileUpdatePayload = "profile-update-completed", FrontendEvent::ProfileUpdateCompleted { uid } => ProfileUpdatePayload { uid: uid.to_string() };
     run_state: crate::core::runstate::RunStateView = "verge://run-state-changed", FrontendEvent::RunStateChanged { state } => state;
     pending_failures: () = "verge://pending-failures-changed", FrontendEvent::PendingFailuresChanged => ();
+    connectivity_check_updated: crate::core::connectivity_monitor::ConnectivityStatus = "verge://connectivity-check-updated", FrontendEvent::ConnectivityCheckUpdated { status } => status;
 }
 
 #[derive(serde::Serialize, specta::Type)]

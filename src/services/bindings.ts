@@ -192,6 +192,18 @@ export const commands = {
     }),
   checkMediaUnlockItem: (name: string) =>
     __TAURI_INVOKE<UnlockItem_Serialize>('check_media_unlock_item', { name }),
+  getConnectivityCheckStatus: () =>
+    __TAURI_INVOKE<ConnectivityStatus_Serialize>(
+      'get_connectivity_check_status',
+    ),
+  runConnectivityCheckNow: () =>
+    __TAURI_INVOKE<ConnectivityCheckResult_Serialize>(
+      'run_connectivity_check_now',
+    ),
+  getConnectivityCandidates: () =>
+    __TAURI_INVOKE<ConnectivityCandidates_Serialize>(
+      'get_connectivity_candidates',
+    ),
 }
 
 /* Types */
@@ -247,6 +259,86 @@ export type CommandFailure_Serialize = {
   detail: string
   /**  Requested operation when known by the command. */
   operation?: FailedOperation
+}
+
+export type ConnectivityCandidates =
+  | ConnectivityCandidates_Serialize
+  | ConnectivityCandidates_Deserialize
+
+export type ConnectivityCandidates_Deserialize = {
+  groups: string[]
+  groupName?: string | null
+  mainListNodes: string[]
+  backupNodes: string[]
+}
+
+export type ConnectivityCandidates_Serialize = {
+  groups: string[]
+  groupName: string | null
+  mainListNodes: string[]
+  backupNodes: string[]
+}
+
+export type ConnectivityCheckResult =
+  | ConnectivityCheckResult_Serialize
+  | ConnectivityCheckResult_Deserialize
+
+export type ConnectivityCheckResult_Deserialize = {
+  status: ConnectivityStatus_Deserialize
+  probed: ConnectivityProbe[]
+}
+
+export type ConnectivityCheckResult_Serialize = {
+  status: ConnectivityStatus_Serialize
+  probed: ConnectivityProbe[]
+}
+
+export type ConnectivityProbe = {
+  node: string
+  delayMs: number
+  ok: boolean
+}
+
+export type ConnectivityStatus =
+  | ConnectivityStatus_Serialize
+  | ConnectivityStatus_Deserialize
+
+export type ConnectivityStatus_Deserialize = {
+  enabled: boolean
+  running: boolean
+  url: string
+  intervalSeconds: number
+  latencyThresholdMs: number
+  timeoutMs: number
+  groupName?: string | null
+  currentNode?: string | null
+  selectedNode?: string | null
+  lastDelayMs?: number | null
+  lastCheckedAt?: number | null
+  lastAction: string
+  message: string
+  backupNodes: string[]
+  useMainList: boolean
+  rotationCursor: number
+}
+
+export type ConnectivityStatus_Serialize = {
+  enabled: boolean
+  running: boolean
+  url: string
+  intervalSeconds: number
+  latencyThresholdMs: number
+  timeoutMs: number
+  groupName: string | null
+  currentNode: string | null
+  selectedNode: string | null
+  lastDelayMs: number | null
+  lastCheckedAt: number | null
+  lastAction: string
+  message: string
+  backupNodes: string[]
+  useMainList: boolean
+  rotationCursor: number
 }
 
 /**  Why the Core is not running, kept until a Core starts again. */
@@ -460,6 +552,14 @@ export type IVerge_Deserialize = {
   /**  代理页面自动滚动延迟（毫秒） */
   hover_jump_navigator_delay?: number | null
   enable_external_controller?: boolean | null
+  enableScheduledConnectivityCheck?: boolean | null
+  connectivityCheckUrl?: string | null
+  connectivityCheckIntervalSeconds?: number | null
+  connectivityCheckLatencyThresholdMs?: number | null
+  connectivityCheckTimeoutMs?: number | null
+  connectivityBackupNodes?: string[] | null
+  connectivityUseMainList?: boolean | null
+  connectivityMainGroup?: string | null
   tray_icon?: string | null
   verge_redir_port?: number | null
   verge_redir_enabled?: boolean | null
@@ -547,6 +647,14 @@ export type IVerge_Serialize = {
   /**  代理页面自动滚动延迟（毫秒） */
   hover_jump_navigator_delay: number | null
   enable_external_controller: boolean | null
+  enableScheduledConnectivityCheck: boolean | null
+  connectivityCheckUrl: string | null
+  connectivityCheckIntervalSeconds: number | null
+  connectivityCheckLatencyThresholdMs: number | null
+  connectivityCheckTimeoutMs: number | null
+  connectivityBackupNodes: string[] | null
+  connectivityUseMainList: boolean | null
+  connectivityMainGroup: string | null
   tray_icon?: string | null
   verge_redir_port?: number | null
   verge_redir_enabled?: boolean | null
@@ -1176,6 +1284,7 @@ export type VergeEventPayloads_Deserialize = {
   'profile-update-completed': ProfileUpdatePayload
   'verge://run-state-changed': RunStateView_Deserialize
   'verge://pending-failures-changed': null
+  'verge://connectivity-check-updated': ConnectivityStatus_Deserialize
 }
 
 export type VergeEventPayloads_Serialize = {
@@ -1190,6 +1299,7 @@ export type VergeEventPayloads_Serialize = {
   'profile-update-completed': ProfileUpdatePayload
   'verge://run-state-changed': RunStateView_Serialize
   'verge://pending-failures-changed': null
+  'verge://connectivity-check-updated': ConnectivityStatus_Serialize
 }
 
 export type WebDavFile = {

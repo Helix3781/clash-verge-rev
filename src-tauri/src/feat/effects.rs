@@ -24,6 +24,7 @@ pub(super) type Effects = BTreeSet<Effect>;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum AfterCommit {
     BackupSettings,
+    ConnectivityMonitor,
 }
 
 #[derive(Default)]
@@ -143,6 +144,14 @@ verge_registry! {
     enable_hover_jump_navigator => NoEffect;
     hover_jump_navigator_delay => NoEffect;
     enable_external_controller => [RestartCore];
+    enable_scheduled_connectivity_check => (AfterCommit ConnectivityMonitor);
+    connectivity_check_url => NoEffect;
+    connectivity_check_interval_seconds => (AfterCommit ConnectivityMonitor);
+    connectivity_check_latency_threshold_ms => NoEffect;
+    connectivity_check_timeout_ms => NoEffect;
+    connectivity_backup_nodes => NoEffect;
+    connectivity_use_main_list => NoEffect;
+    connectivity_main_group => NoEffect;
 }
 
 pub(super) fn clash_effects(patch: &serde_yaml_ng::Mapping) -> EffectPlan {

@@ -15,6 +15,7 @@ import getSystem from '@/utils/get-system'
 
 import { BackupViewer } from './mods/backup-viewer'
 import { ConfigViewer } from './mods/config-viewer'
+import { ConnectivityCheckViewer } from './mods/connectivity-check-viewer'
 import { GuardState } from './mods/guard-state'
 import { HotkeyViewer } from './mods/hotkey-viewer'
 import { LayoutViewer } from './mods/layout-viewer'
@@ -71,6 +72,7 @@ const SettingVergeBasic = ({ onError }: Props) => {
   const layoutRef = useRef<DialogRef>(null)
   const updateRef = useRef<DialogRef>(null)
   const backupRef = useRef<DialogRef>(null)
+  const connectivityCheckRef = useRef<DialogRef>(null)
 
   const onChangeData = (patch: any) => {
     mutateVerge((prev) => ({ ...prev, ...patch }))
@@ -99,6 +101,7 @@ const SettingVergeBasic = ({ onError }: Props) => {
       <LayoutViewer ref={layoutRef} />
       <UpdateViewer ref={updateRef} />
       <BackupViewer ref={backupRef} />
+      <ConnectivityCheckViewer ref={connectivityCheckRef} />
 
       <SettingItem
         data-setting-target="settings.components.verge.basic.fields.language"
@@ -296,6 +299,14 @@ const SettingVergeBasic = ({ onError }: Props) => {
         data-setting-target="settings.components.verge.basic.fields.hotkeySetting"
         onClick={() => hotkeyRef.current?.open()}
         label={t('settings.components.verge.basic.fields.hotkeySetting')}
+      />
+
+      <SettingItem
+        data-setting-target="settings.components.verge.basic.fields.connectivityCheckSetting"
+        onClick={() => connectivityCheckRef.current?.open()}
+        label={t(
+          'settings.components.verge.basic.fields.connectivityCheckSetting',
+        )}
       />
     </SettingList>
   )

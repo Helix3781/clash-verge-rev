@@ -203,6 +203,23 @@ pub struct IVerge {
     pub hover_jump_navigator_delay: Option<u64>,
 
     pub enable_external_controller: Option<bool>,
+
+    #[serde(rename = "enableScheduledConnectivityCheck")]
+    pub enable_scheduled_connectivity_check: Option<bool>,
+    #[serde(rename = "connectivityCheckUrl")]
+    pub connectivity_check_url: Option<String>,
+    #[serde(rename = "connectivityCheckIntervalSeconds")]
+    pub connectivity_check_interval_seconds: Option<u64>,
+    #[serde(rename = "connectivityCheckLatencyThresholdMs")]
+    pub connectivity_check_latency_threshold_ms: Option<u32>,
+    #[serde(rename = "connectivityCheckTimeoutMs")]
+    pub connectivity_check_timeout_ms: Option<u32>,
+    #[serde(rename = "connectivityBackupNodes")]
+    pub connectivity_backup_nodes: Option<Vec<String>>,
+    #[serde(rename = "connectivityUseMainList")]
+    pub connectivity_use_main_list: Option<bool>,
+    #[serde(rename = "connectivityMainGroup")]
+    pub connectivity_main_group: Option<String>,
 }
 
 #[derive(Default, Debug, Clone, Deserialize, Serialize, specta::Type)]
@@ -410,6 +427,14 @@ impl IVerge {
             enable_dns_settings: Some(false),
             home_cards: None,
             enable_external_controller: Some(false),
+            enable_scheduled_connectivity_check: Some(false),
+            connectivity_check_url: Some("https://www.google.com/generate_204".into()),
+            connectivity_check_interval_seconds: Some(60),
+            connectivity_check_latency_threshold_ms: Some(800),
+            connectivity_check_timeout_ms: Some(5000),
+            connectivity_backup_nodes: Some(vec![]),
+            connectivity_use_main_list: Some(false),
+            connectivity_main_group: None,
             ..Self::default()
         }
     }
@@ -510,6 +535,14 @@ impl IVerge {
         patch_opt_field!(self, patch, enable_dns_settings);
         patch_opt_field!(self, patch, home_cards);
         patch_opt_field!(self, patch, enable_external_controller);
+        patch_opt_field!(self, patch, enable_scheduled_connectivity_check);
+        patch_opt_field!(self, patch, connectivity_check_url);
+        patch_opt_field!(self, patch, connectivity_check_interval_seconds);
+        patch_opt_field!(self, patch, connectivity_check_latency_threshold_ms);
+        patch_opt_field!(self, patch, connectivity_check_timeout_ms);
+        patch_opt_field!(self, patch, connectivity_backup_nodes);
+        patch_opt_field!(self, patch, connectivity_use_main_list);
+        patch_opt_field!(self, patch, connectivity_main_group);
     }
 
     pub fn get_log_level(&self) -> LevelFilter {

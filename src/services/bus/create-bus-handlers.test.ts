@@ -177,6 +177,33 @@ it('offers service reinstallation for a startup path refusal even before listene
   })
 })
 
+it('revalidates connectivity status when the scheduled check publishes an update', async () => {
+  const bus = await mountBus()
+
+  bus.handlers['verge://connectivity-check-updated']({
+    enabled: true,
+    running: false,
+    url: 'https://www.google.com/generate_204',
+    intervalSeconds: 60,
+    latencyThresholdMs: 800,
+    timeoutMs: 5000,
+    groupName: null,
+    currentNode: null,
+    selectedNode: null,
+    lastDelayMs: null,
+    lastCheckedAt: null,
+    lastAction: 'idle',
+    message: '',
+    backupNodes: [],
+    useMainList: false,
+    rotationCursor: 0,
+  })
+
+  expect(revalidateQueries).toHaveBeenCalledExactlyOnceWith([
+    ['getConnectivityCheckStatus'],
+  ])
+})
+
 it('explains a startup core rejection instead of the generic fallback notice', async () => {
   const reason =
     'approved core was rejected: core path "C:\\" has an untrusted write ACE'

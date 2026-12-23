@@ -10,13 +10,20 @@ use clash_verge_logging::{Type, logging};
 use parking_lot::Mutex;
 use reqwest::ClientBuilder;
 use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 use std::io::{Read as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
-use tokio::sync::oneshot;
-use warp::Filter as _;
+use tauri::{
+    Manager as _,
+    http::HeaderMap,
+    ipc::{CallbackFn, InvokeBody, InvokeError, InvokeResponse, InvokeResponseBody, OwnedInvokeResponder},
+    webview::{InvokeRequest, Webview},
+};
+use tokio::sync::{Mutex as AsyncMutex, broadcast, oneshot};
+use warp::{Filter as _, Reply as _};
 
 const INSTANCE_TOKEN_HEADER: &str = "x-instance-token";
 pub(crate) const INSTANCE_RECORD_FILE: &str = "singleton-instance.json";
@@ -39,6 +46,148 @@ static INSTANCE_LOCK: OnceLock<std::fs::File> = OnceLock::new();
 const PAC_INITIAL_AVAILABLE: bool = false;
 static PAC_AVAILABLE: AtomicBool = AtomicBool::new(PAC_INITIAL_AVAILABLE);
 static COMMANDS_READY: AtomicBool = AtomicBool::new(false);
+
+/// Frontend channel IDs are allocated from 0; `u32::MAX` is reserved for CLI events.
+pub(crate) const CLI_CHANNEL_ID: u32 = u32::MAX;
+const CLI_INVOKE_CALLBACK_ID: u32 = CLI_CHANNEL_ID - 1;
+const CLI_INVOKE_ERROR_ID: u32 = CLI_CHANNEL_ID - 2;
+const CLI_INVOKE_TIMEOUT: Duration = Duration::from_secs(120);
+const CLI_EVENT_CHANNEL_CAPACITY: usize = 1024;
+static CLI_EVENT_SENDER: OnceLock<broadcast::Sender<Value>> = OnceLock::new();
+static CLI_INVOKE_LOCK: OnceLock<AsyncMutex<()>> = OnceLock::new();
+
+pub(crate) fn cli_event_sender() -> broadcast::Sender<Value> {
+    CLI_EVENT_SENDER
+        .get_or_init(|| broadcast::channel(CLI_EVENT_CHANNEL_CAPACITY).0)
+        .clone()
+}
+
+#[derive(Deserialize)]
+struct InvokeCommandRequest {
+    #[serde(alias = "command")]
+    cmd: String,
+    #[serde(default)]
+    args: Map<String, Value>,
+}
+
+#[derive(Serialize)]
+struct InvokeCommandResponse {
+    ok: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    data: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error: Option<Value>,
+    events: Vec<Value>,
+}
+
+fn service_unavailable(message: &str) -> warp::reply::Response {
+    warp::reply::with_status(message.to_owned(), warp::http::StatusCode::SERVICE_UNAVAILABLE).into_response()
+}
+
+fn local_invoke_url(webview: &Webview<tauri::Wry>) -> Option<tauri::Url> {
+    if let Ok(url) = webview.url() {
+        return Some(url);
+    }
+    #[cfg(windows)]
+    let fallback = "http://tauri.localhost/";
+    #[cfg(not(windows))]
+    let fallback = "tauri://localhost/";
+    tauri::Url::parse(fallback).ok()
+}
+
+fn invoke_body_to_json(body: &InvokeResponseBody) -> Value {
+    match body {
+        InvokeResponseBody::Json(json) => serde_json::from_str(json).unwrap_or_else(|_| Value::String(json.clone())),
+        InvokeResponseBody::Raw(bytes) => Value::String(String::from_utf8_lossy(bytes).into_owned()),
+    }
+}
+
+fn invoke_response_to_parts(response: InvokeResponse) -> (Option<Value>, Option<Value>) {
+    match response {
+        InvokeResponse::Ok(body) => (Some(invoke_body_to_json(&body)), None),
+        InvokeResponse::Err(InvokeError(error)) => (None, Some(error)),
+    }
+}
+
+fn dispatch_cli_invoke(
+    webview: Webview<tauri::Wry>,
+    invoke_key: String,
+    local_origin: tauri::Url,
+    request: InvokeCommandRequest,
+) -> Result<InvokeResponse, String> {
+    let (tx, rx) = std::sync::mpsc::sync_channel::<InvokeResponse>(1);
+    let responder: Box<OwnedInvokeResponder<tauri::Wry>> =
+        Box::new(move |_webview, _cmd, response, _callback, _error| {
+            let _ = tx.send(response);
+        });
+    let invoke_request = InvokeRequest {
+        cmd: request.cmd,
+        callback: CallbackFn(CLI_INVOKE_CALLBACK_ID),
+        error: CallbackFn(CLI_INVOKE_ERROR_ID),
+        url: local_origin,
+        body: InvokeBody::Json(Value::Object(request.args)),
+        headers: HeaderMap::default(),
+        invoke_key,
+    };
+    webview.on_message(invoke_request, responder);
+    rx.recv_timeout(CLI_INVOKE_TIMEOUT)
+        .map_err(|error| format!("CLI command did not respond: {error}"))
+}
+
+// warp::Filter::and_then requires a Result even though HTTP errors are encoded in the body.
+#[allow(clippy::unnecessary_wraps)]
+async fn invoke_command(request: InvokeCommandRequest) -> Result<warp::reply::Response, warp::Rejection> {
+    if !COMMANDS_READY.load(Ordering::Acquire) {
+        return Ok(service_unavailable("starting"));
+    }
+    let Some(app_handle) = crate::APP_HANDLE.get() else {
+        return Ok(service_unavailable("app handle is not ready"));
+    };
+    let Some(window) = app_handle.get_webview_window("main") else {
+        return Ok(service_unavailable("main webview is not ready"));
+    };
+    let webview = window.as_ref().clone();
+    let Some(local_origin) = local_invoke_url(&webview) else {
+        return Ok(service_unavailable("local origin is not ready"));
+    };
+    let invoke_key = app_handle.invoke_key().to_owned();
+
+    // Serialize CLI invokes so broadcast events from one command never leak into another.
+    let _guard = CLI_INVOKE_LOCK.get_or_init(|| AsyncMutex::new(())).lock().await;
+    let mut events_rx = cli_event_sender().subscribe();
+
+    let dispatch =
+        AsyncHandler::spawn_blocking(move || dispatch_cli_invoke(webview, invoke_key, local_origin, request));
+    let outcome = match tokio::time::timeout(CLI_INVOKE_TIMEOUT + Duration::from_secs(5), dispatch).await {
+        Ok(Ok(Ok(response))) => Ok(response),
+        Ok(Ok(Err(error))) => Err(Value::String(error)),
+        Ok(Err(join_error)) => Err(Value::String(format!("CLI command join failed: {join_error}"))),
+        Err(_) => Err(Value::String("CLI command timed out".to_owned())),
+    };
+
+    let mut events = Vec::new();
+    while let Ok(event) = events_rx.try_recv() {
+        events.push(event);
+    }
+    let response = match outcome {
+        Ok(invoke_response) => {
+            let (data, error) = invoke_response_to_parts(invoke_response);
+            InvokeCommandResponse {
+                ok: error.is_none(),
+                data,
+                error,
+                events,
+            }
+        }
+        Err(error) => InvokeCommandResponse {
+            ok: false,
+            data: None,
+            error: Some(error),
+            events,
+        },
+    };
+    Ok(warp::reply::json(&response).into_response())
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SingletonDisposition {
@@ -233,7 +382,17 @@ fn start_embedded_server(listener: tokio::net::TcpListener, token: String) {
             Ok::<_, warp::Rejection>(warp::reply::with_status("ok".to_string(), warp::http::StatusCode::OK))
         });
 
-    let commands = auth.clone().and(visible).or(auth.and(scheme)).or(pac);
+    let invoke = warp::path!("commands" / "invoke")
+        .and(warp::post())
+        .and(warp::body::json())
+        .and_then(invoke_command);
+
+    let commands = auth
+        .clone()
+        .and(invoke)
+        .or(auth.clone().and(visible))
+        .or(auth.and(scheme))
+        .or(pac);
     AsyncHandler::spawn(move || async move {
         warp::serve(commands)
             .incoming(listener)
