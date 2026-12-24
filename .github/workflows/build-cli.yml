@@ -19,3 +19,10 @@ jobs:
           name: clash-verge-cli
           path: target/release/clash-verge-cli.exe
           if-no-files-found: error
+      - name: Export Specta bindings
+        run: cargo run -p clash-verge --example frontend-contract --features headless --locked -q -- generated-bindings.ts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: generated-bindings
+          path: generated-bindings.ts
+          if-no-files-found: error
