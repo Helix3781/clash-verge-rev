@@ -34,7 +34,6 @@ export type {
   UnlockItem,
   ConnectivityCandidates,
   ConnectivityCheckResult,
-  ConnectivityProbe,
   ConnectivityStatus,
 } from './bindings'
 
