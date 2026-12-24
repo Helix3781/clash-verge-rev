@@ -58,8 +58,12 @@ jobs:
         if: steps.mirror.outputs.upstream_changed == 'true' || inputs.force_build == true
         run: |
           git checkout -B feat/connectivity-monitor origin/feat/connectivity-monitor
-          if git merge --no-edit dev; then
-            git push origin feat/connectivity-monitor
+          BEFORE=$(git rev-parse HEAD)
+          # 仅合并纯净的上游 dev，避免把 dev 上的调度工作流带入自定义分支
+          if git merge --no-edit upstream/dev; then
+            if [ "$(git rev-parse HEAD)" != "$BEFORE" ]; then
+              git push origin feat/connectivity-monitor
+            fi
             echo "merged=true" >> "$GITHUB_OUTPUT"
           else
             echo "conflict=true" >> "$GITHUB_OUTPUT"
@@ -81,7 +85,13 @@ jobs:
 
       - name: Report merge conflict
         if: failure() && steps.merge.outputs.conflict == 'true'
+        continue-on-error: true
         run: |
+          {
+            echo "## 上游同步冲突需人工处理"
+            echo "将 \`upstream/dev\` 合并到 \`feat/connectivity-monitor\` 时发生冲突，本次未触发编译。"
+            echo "请在本地执行 \`git fetch upstream dev && git checkout feat/connectivity-monitor && git merge upstream/dev\` 解决冲突后推送。"
+          } >> "$GITHUB_STEP_SUMMARY"
           gh issue create \
             --title "上游同步冲突需人工处理 ($(date -u +%Y-%m-%d))" \
-            --body "Weekly Upstream Sync 在将 fork dev 合并到 feat/connectivity-monitor 时发生冲突。请手动 fetch upstream/dev 并解决冲突后推送；本次未触发编译。"
+            --body "Weekly Upstream Sync 在将 upstream/dev 合并到 feat/connectivity-monitor 时发生冲突。请手动 fetch upstream/dev 并解决冲突后推送；本次未触发编译。" || true
