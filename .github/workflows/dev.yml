@@ -36,6 +36,11 @@ concurrency:
 
 jobs:
   dev:
+    if: >-
+      (matrix.id == 'windows' && github.event.inputs.run_windows == 'true') ||
+      (matrix.id == 'macos-aarch64' && github.event.inputs.run_macos_aarch64 == 'true') ||
+      (matrix.id == 'windows-arm64' && github.event.inputs.run_windows_arm64 == 'true') ||
+      (matrix.id == 'linux-amd64' && github.event.inputs.run_linux_amd64 == 'true')
     strategy:
       fail-fast: false
       matrix:
