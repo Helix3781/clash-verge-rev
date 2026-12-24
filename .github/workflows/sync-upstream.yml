@@ -74,8 +74,8 @@ jobs:
       - name: Trigger build and parity checks
         if: steps.merge.outputs.merged == 'true'
         run: |
-          echo '{"ref":"feat/connectivity-monitor","inputs":{"run_windows":"true","run_macos_aarch64":"false","run_windows_arm64":"false","run_linux_amd64":"false"}}' \
-            | gh api repos/$GITHUB_REPOSITORY/actions/workflows/dev.yml/dispatches --method POST --input -
+          echo '{"ref":"feat/connectivity-monitor"}' \
+            | gh api repos/$GITHUB_REPOSITORY/actions/workflows/build-windows.yml/dispatches --method POST --input -
           echo '{"ref":"feat/connectivity-monitor"}' \
             | gh api repos/$GITHUB_REPOSITORY/actions/workflows/build-cli.yml/dispatches --method POST --input -
           echo '{"ref":"feat/connectivity-monitor"}' \

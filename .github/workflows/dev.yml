@@ -60,10 +60,6 @@ jobs:
             bundle: deb
             id: linux-amd64
             input: run_linux_amd64
-        exclude:
-          - id: macos-aarch64
-          - id: windows-arm64
-          - id: linux-amd64
 
     runs-on: ${{ matrix.os }}
     steps:
