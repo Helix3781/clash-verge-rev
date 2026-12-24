@@ -319,7 +319,7 @@ export type ConnectivityStatus_Deserialize = {
   /**  当前实际出口节点，已解析嵌套代理组（例如「美国01-hy2」） */
   currentNode?: string | null
   /**  从目标组到实际出口节点的完整路径 */
-  nodePath?: string[]
+  nodePath: string[]
   /**  最近一次由监控器选定的具体节点 */
   selectedNode?: string | null
   lastDelayMs?: number | null
@@ -327,9 +327,9 @@ export type ConnectivityStatus_Deserialize = {
   lastAction: string
   message: string
   /**  最近一次逐节点探测结果（定时任务与「立即检测」都会持久化） */
-  lastProbed?: ConnectivityProbe[]
+  lastProbed: ConnectivityProbe[]
   /**  最近一次检测的逐行日志 */
-  lastLogs?: string[]
+  lastLogs: string[]
   /**  通过延迟阈值的排名第一候选节点 */
   bestCandidate?: string | null
   bestDelayMs?: number | null
