@@ -298,7 +298,13 @@
         "lastDelay": "上次延迟",
         "lastAction": "上次动作",
         "lastCheckedAt": "上次检测时间",
-        "probed": "最近检测明细"
+        "probed": "最近检测明细",
+        "nodePath": "节点链路",
+        "currentSelection": "当前选中项",
+        "effectiveNode": "实际出口节点",
+        "bestCandidate": "备用最优",
+        "finalChoice": "最终选择",
+        "logs": "检测日志"
       },
       "tooltips": {
         "enable": "开启后台定时连通性检测",
@@ -315,18 +321,30 @@
         "enabled": "已启用",
         "disabled": "未启用",
         "running": "检测中",
-        "idle": "空闲",
-        "probeFailed": "失败"
+        "idle": "待机 · 等待下次检测",
+        "probeFailed": "失败",
+        "stageCurrent": "当前出口",
+        "stageBackup": "备用",
+        "stageMain": "主列表",
+        "actionOk": "当前出口联通",
+        "actionSwitched": "已切换备用节点",
+        "actionMainListSwitched": "已切换主列表节点",
+        "actionClashDisabled": "已关闭 Clash",
+        "actionError": "检测出错",
+        "actionReady": "等待首次检测",
+        "actionDisabled": "未启用"
       },
       "actions": {
         "runNow": "立即检测",
-        "clearBackupNodes": "清空"
+        "clearBackupNodes": "清空",
+        "selectFiltered": "全选已筛选"
       },
       "messages": {
         "backupWarning": "备用节点全部失效且未启用主列表兜底时，将关闭系统代理 / TUN 并停止内核。",
         "noCandidates": "没有匹配的节点",
-        "noProbed": "点击「立即检测」查看探测明细",
-        "neverChecked": "从未检测"
+        "noProbed": "暂无探测结果，点击「立即检测」或等待定时检测",
+        "neverChecked": "从未检测",
+        "noLogs": "暂无日志，点击「立即检测」或等待定时检测"
       }
     },
     "clashPort": {

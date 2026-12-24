@@ -298,7 +298,13 @@
         "lastDelay": "Last Delay",
         "lastAction": "Last Action",
         "lastCheckedAt": "Last Checked At",
-        "probed": "Latest Probe Results"
+        "probed": "Latest Probe Results",
+        "nodePath": "Node Path",
+        "currentSelection": "Current Selection",
+        "effectiveNode": "Effective Node",
+        "bestCandidate": "Best Backup",
+        "finalChoice": "Final Choice",
+        "logs": "Kontrol günlüğü"
       },
       "tooltips": {
         "enable": "Enable the background scheduled connectivity check",
@@ -315,18 +321,30 @@
         "enabled": "Enabled",
         "disabled": "Disabled",
         "running": "Running",
-        "idle": "Idle",
-        "probeFailed": "Failed"
+        "idle": "Beklemede · sonraki kontrol bekleniyor",
+        "probeFailed": "Failed",
+        "stageCurrent": "Current",
+        "stageBackup": "Backup",
+        "stageMain": "Main list",
+        "actionOk": "Current exit reachable",
+        "actionSwitched": "Switched to backup",
+        "actionMainListSwitched": "Switched to main list",
+        "actionClashDisabled": "Clash disabled",
+        "actionError": "Check failed",
+        "actionReady": "Waiting for first check",
+        "actionDisabled": "Disabled"
       },
       "actions": {
         "runNow": "Check Now",
-        "clearBackupNodes": "Clear"
+        "clearBackupNodes": "Clear",
+        "selectFiltered": "Filtrelenenleri seç"
       },
       "messages": {
         "backupWarning": "If all backup nodes fail and main-list fallback is disabled, the system proxy / TUN will be turned off and the core will be stopped.",
         "noCandidates": "No matching nodes available",
-        "noProbed": "Run a check to see probe details",
-        "neverChecked": "Never"
+        "noProbed": "No probe results yet. Click Check Now or wait for the scheduled check.",
+        "neverChecked": "Never",
+        "noLogs": "No log yet. Click Check Now or wait for the scheduled check."
       }
     },
     "clashPort": {

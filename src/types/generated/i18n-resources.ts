@@ -1029,19 +1029,26 @@ export interface TranslationResources {
           actions: {
             clearBackupNodes: string
             runNow: string
+            selectFiltered: string
           }
           description: string
           fields: {
             backupNodes: string
+            bestCandidate: string
             currentNode: string
+            currentSelection: string
+            effectiveNode: string
             enable: string
+            finalChoice: string
             intervalSeconds: string
             lastAction: string
             lastCheckedAt: string
             lastDelay: string
             latencyThresholdMs: string
+            logs: string
             mainGroup: string
             nodeFilter: string
+            nodePath: string
             probed: string
             selectedNode: string
             status: string
@@ -1053,15 +1060,26 @@ export interface TranslationResources {
             backupWarning: string
             neverChecked: string
             noCandidates: string
+            noLogs: string
             noProbed: string
           }
           options: {
+            actionClashDisabled: string
+            actionDisabled: string
+            actionError: string
+            actionMainListSwitched: string
+            actionOk: string
+            actionReady: string
+            actionSwitched: string
             autoGroup: string
             disabled: string
             enabled: string
             idle: string
             probeFailed: string
             running: string
+            stageBackup: string
+            stageCurrent: string
+            stageMain: string
           }
           title: string
           tooltips: {

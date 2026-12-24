@@ -34,7 +34,6 @@ import {
   getConnectivityCandidates,
   getConnectivityStatus,
   runConnectivityCheckNow,
-  type ConnectivityProbe,
 } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
@@ -47,6 +46,24 @@ const DEFAULT_URL = 'https://www.google.com/generate_204'
 const DEFAULT_INTERVAL_SECONDS = 60
 const DEFAULT_LATENCY_THRESHOLD_MS = 800
 const DEFAULT_TIMEOUT_MS = 5000
+
+const ACTION_LABEL_KEYS: Record<string, string> = {
+  ok: 'settings.modals.connectivity-check.options.actionOk',
+  switched: 'settings.modals.connectivity-check.options.actionSwitched',
+  main_list_switched:
+    'settings.modals.connectivity-check.options.actionMainListSwitched',
+  clash_disabled:
+    'settings.modals.connectivity-check.options.actionClashDisabled',
+  error: 'settings.modals.connectivity-check.options.actionError',
+  ready: 'settings.modals.connectivity-check.options.actionReady',
+  disabled: 'settings.modals.connectivity-check.options.actionDisabled',
+}
+
+const STAGE_LABEL_KEYS: Record<string, string> = {
+  current: 'settings.modals.connectivity-check.options.stageCurrent',
+  backup: 'settings.modals.connectivity-check.options.stageBackup',
+  main: 'settings.modals.connectivity-check.options.stageMain',
+}
 
 interface ConnectivityFormValues {
   enable: boolean
@@ -88,13 +105,11 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
     buildInitialValues(null),
   )
   const [nodeFilter, setNodeFilter] = useState('')
-  const [probed, setProbed] = useState<ConnectivityProbe[]>([])
 
   useSettingDialog(ref, 'connectivity-check', open, () => ({
     open: () => {
       setValues(buildInitialValues(verge))
       setNodeFilter('')
-      setProbed([])
       setOpen(true)
     },
     close: () => setOpen(false),
@@ -160,6 +175,8 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
   }, [nodeFilter, nodeOptions])
 
   const status = statusQuery.data
+  const probed = status?.lastProbed ?? []
+  const logs = status?.lastLogs ?? []
 
   const onSave = useLockFn(async () => {
     try {
@@ -184,7 +201,6 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
       await mutate(runConnectivityCheckNow, {
         id: 'run-connectivity-check',
         onFulfilled: (result) => {
-          setProbed(result.probed)
           void setCacheData(['getConnectivityCheckStatus'], result.status)
         },
         revalidate: [['getConnectivityCheckStatus']],
@@ -201,12 +217,30 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
     }))
   }
 
+  const selectFilteredNodes = () => {
+    setValues((current) => ({
+      ...current,
+      backupNodes: [...new Set([...current.backupNodes, ...filteredNodes])],
+    }))
+  }
+
   const formatCheckedAt = (value: number | null | undefined) => {
     if (value == null) {
       return t('settings.modals.connectivity-check.messages.neverChecked')
     }
     const ms = value < 1e11 ? value * 1000 : value
     return dayjs(ms).format('YYYY-MM-DD HH:mm:ss')
+  }
+
+  const formatAction = (action: string | null | undefined) => {
+    if (!action) return '—'
+    const key = ACTION_LABEL_KEYS[action]
+    return key ? t(key) : action
+  }
+
+  const formatStage = (stage: string) => {
+    const key = STAGE_LABEL_KEYS[stage]
+    return key ? t(key) : stage
   }
 
   return (
@@ -461,12 +495,21 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
               )}
               onChange={(event) => setNodeFilter(event.target.value)}
             />
+            <Button
+              size="small"
+              disabled={filteredNodes.length === 0}
+              onClick={selectFilteredNodes}
+              sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
+            >
+              {t('settings.modals.connectivity-check.actions.selectFiltered')}
+            </Button>
             {values.backupNodes.length > 0 && (
               <Button
                 size="small"
                 onClick={() =>
                   setValues((current) => ({ ...current, backupNodes: [] }))
                 }
+                sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
               >
                 {t(
                   'settings.modals.connectivity-check.actions.clearBackupNodes',
@@ -583,9 +626,17 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
           </Button>
         </Stack>
 
-        <Typography variant="body2" color="text.secondary">
-          {t('settings.modals.connectivity-check.fields.currentNode')}:{' '}
-          {status?.currentNode || '—'} ·{' '}
+        <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-all' }}>
+          {t('settings.modals.connectivity-check.fields.nodePath')}:{' '}
+          {status?.nodePath?.length ? status.nodePath.join(' → ') : '—'}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-all' }}>
+          {t('settings.modals.connectivity-check.fields.currentSelection')}:{' '}
+          {status?.currentSelection || '—'} ·{' '}
+          {t('settings.modals.connectivity-check.fields.effectiveNode')}:{' '}
+          {status?.currentNode || '—'}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-all' }}>
           {t('settings.modals.connectivity-check.fields.selectedNode')}:{' '}
           {status?.selectedNode || '—'}
         </Typography>
@@ -593,7 +644,7 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
           {t('settings.modals.connectivity-check.fields.lastDelay')}:{' '}
           {status?.lastDelayMs == null ? '—' : `${status.lastDelayMs} ms`} ·{' '}
           {t('settings.modals.connectivity-check.fields.lastAction')}:{' '}
-          {status?.lastAction || '—'}
+          {formatAction(status?.lastAction)}
         </Typography>
         <Typography variant="body2" color="text.secondary">
           {t('settings.modals.connectivity-check.fields.lastCheckedAt')}:{' '}
@@ -608,6 +659,11 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
         <Typography variant="subtitle2" sx={{ mt: 1.5, mb: 0.5 }}>
           {t('settings.modals.connectivity-check.fields.probed')}
         </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+          {t('settings.modals.connectivity-check.fields.bestCandidate')}:{' '}
+          {status?.bestCandidate || '—'}
+          {status?.bestDelayMs == null ? '' : ` (${status.bestDelayMs} ms)`}
+        </Typography>
         {probed.length === 0 ? (
           <Typography variant="body2" color="text.secondary">
             {t('settings.modals.connectivity-check.messages.noProbed')}
@@ -616,7 +672,7 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
           <List dense disablePadding>
             {probed.map((item) => (
               <ListItem
-                key={`${item.node}-${item.delayMs}-${item.ok}`}
+                key={`${item.stage}-${item.node}-${item.delayMs}-${item.ok}`}
                 disableGutters
                 sx={{ py: 0.25 }}
               >
@@ -626,8 +682,20 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
                   <CloseRounded color="error" fontSize="small" />
                 )}
                 <ListItemText
-                  primary={item.node}
                   sx={{ ml: 1 }}
+                  primary={
+                    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+                      <Chip
+                        size="small"
+                        variant="outlined"
+                        label={formatStage(item.stage)}
+                        sx={{ height: 18, fontSize: '0.68rem' }}
+                      />
+                      <Typography variant="body2" sx={{ wordBreak: 'break-all' }}>
+                        {item.node}
+                      </Typography>
+                    </Stack>
+                  }
                   secondary={
                     item.ok
                       ? `${item.delayMs} ms`
@@ -640,6 +708,30 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
             ))}
           </List>
         )}
+
+        <Typography variant="subtitle2" sx={{ mt: 1.5, mb: 0.5 }}>
+          {t('settings.modals.connectivity-check.fields.logs')}
+        </Typography>
+        <Box
+          sx={{
+            maxHeight: 220,
+            overflowY: 'auto',
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-all',
+            fontFamily: 'monospace',
+            fontSize: '0.75rem',
+            lineHeight: 1.5,
+            p: 1,
+            border: 1,
+            borderColor: 'divider',
+            borderRadius: 1,
+            color: 'text.secondary',
+          }}
+        >
+          {logs.length === 0
+            ? t('settings.modals.connectivity-check.messages.noLogs')
+            : logs.join('\n')}
+        </Box>
       </Box>
     </BaseDialog>
   )

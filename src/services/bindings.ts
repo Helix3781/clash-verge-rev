@@ -295,6 +295,8 @@ export type ConnectivityCheckResult_Serialize = {
 
 export type ConnectivityProbe = {
   node: string
+  /**  探测阶段：current / backup / main */
+  stage: string
   delayMs: number
   ok: boolean
 }
@@ -310,13 +312,27 @@ export type ConnectivityStatus_Deserialize = {
   intervalSeconds: number
   latencyThresholdMs: number
   timeoutMs: number
+  /**  目标代理组名称 */
   groupName?: string | null
+  /**  代理组当前选中项，可能是嵌套代理组（例如「自动选择」） */
+  currentSelection?: string | null
+  /**  当前实际出口节点，已解析嵌套代理组（例如「美国01-hy2」） */
   currentNode?: string | null
+  /**  从目标组到实际出口节点的完整路径 */
+  nodePath?: string[]
+  /**  最近一次由监控器选定的具体节点 */
   selectedNode?: string | null
   lastDelayMs?: number | null
   lastCheckedAt?: number | null
   lastAction: string
   message: string
+  /**  最近一次逐节点探测结果（定时任务与「立即检测」都会持久化） */
+  lastProbed?: ConnectivityProbe[]
+  /**  最近一次检测的逐行日志 */
+  lastLogs?: string[]
+  /**  通过延迟阈值的排名第一候选节点 */
+  bestCandidate?: string | null
+  bestDelayMs?: number | null
   backupNodes: string[]
   useMainList: boolean
   rotationCursor: number
@@ -329,13 +345,27 @@ export type ConnectivityStatus_Serialize = {
   intervalSeconds: number
   latencyThresholdMs: number
   timeoutMs: number
+  /**  目标代理组名称 */
   groupName: string | null
+  /**  代理组当前选中项，可能是嵌套代理组（例如「自动选择」） */
+  currentSelection: string | null
+  /**  当前实际出口节点，已解析嵌套代理组（例如「美国01-hy2」） */
   currentNode: string | null
+  /**  从目标组到实际出口节点的完整路径 */
+  nodePath: string[]
+  /**  最近一次由监控器选定的具体节点 */
   selectedNode: string | null
   lastDelayMs: number | null
   lastCheckedAt: number | null
   lastAction: string
   message: string
+  /**  最近一次逐节点探测结果（定时任务与「立即检测」都会持久化） */
+  lastProbed: ConnectivityProbe[]
+  /**  最近一次检测的逐行日志 */
+  lastLogs: string[]
+  /**  通过延迟阈值的排名第一候选节点 */
+  bestCandidate: string | null
+  bestDelayMs: number | null
   backupNodes: string[]
   useMainList: boolean
   rotationCursor: number

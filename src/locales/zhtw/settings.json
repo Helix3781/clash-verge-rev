@@ -298,7 +298,13 @@
         "lastDelay": "Last Delay",
         "lastAction": "Last Action",
         "lastCheckedAt": "Last Checked At",
-        "probed": "Latest Probe Results"
+        "probed": "Latest Probe Results",
+        "nodePath": "節點路徑",
+        "currentSelection": "目前選取項",
+        "effectiveNode": "實際出口節點",
+        "bestCandidate": "備用最佳",
+        "finalChoice": "最終選擇",
+        "logs": "檢測日誌"
       },
       "tooltips": {
         "enable": "Enable the background scheduled connectivity check",
@@ -315,18 +321,30 @@
         "enabled": "Enabled",
         "disabled": "Disabled",
         "running": "Running",
-        "idle": "Idle",
-        "probeFailed": "Failed"
+        "idle": "待機 · 等待下次檢測",
+        "probeFailed": "Failed",
+        "stageCurrent": "目前出口",
+        "stageBackup": "備用",
+        "stageMain": "主清單",
+        "actionOk": "目前出口連通",
+        "actionSwitched": "已切換備用節點",
+        "actionMainListSwitched": "已切換主清單節點",
+        "actionClashDisabled": "已關閉 Clash",
+        "actionError": "檢測出錯",
+        "actionReady": "等待首次檢測",
+        "actionDisabled": "未啟用"
       },
       "actions": {
         "runNow": "Check Now",
-        "clearBackupNodes": "Clear"
+        "clearBackupNodes": "Clear",
+        "selectFiltered": "全選已篩選"
       },
       "messages": {
         "backupWarning": "If all backup nodes fail and main-list fallback is disabled, the system proxy / TUN will be turned off and the core will be stopped.",
         "noCandidates": "No matching nodes available",
-        "noProbed": "Run a check to see probe details",
-        "neverChecked": "Never"
+        "noProbed": "尚無探測結果，點擊「立即檢測」或等待定時檢測",
+        "neverChecked": "Never",
+        "noLogs": "尚無日誌，點擊「立即檢測」或等待定時檢測"
       }
     },
     "clashPort": {
