@@ -626,17 +626,29 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
           </Button>
         </Stack>
 
-        <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-all' }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ wordBreak: 'break-all' }}
+        >
           {t('settings.modals.connectivity-check.fields.nodePath')}:{' '}
           {status?.nodePath?.length ? status.nodePath.join(' → ') : '—'}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-all' }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ wordBreak: 'break-all' }}
+        >
           {t('settings.modals.connectivity-check.fields.currentSelection')}:{' '}
           {status?.currentSelection || '—'} ·{' '}
           {t('settings.modals.connectivity-check.fields.effectiveNode')}:{' '}
           {status?.currentNode || '—'}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-all' }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ wordBreak: 'break-all' }}
+        >
           {t('settings.modals.connectivity-check.fields.selectedNode')}:{' '}
           {status?.selectedNode || '—'}
         </Typography>
@@ -684,14 +696,21 @@ export const ConnectivityCheckViewer = forwardRef<DialogRef>((_, ref) => {
                 <ListItemText
                   sx={{ ml: 1 }}
                   primary={
-                    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+                    <Stack
+                      direction="row"
+                      spacing={0.75}
+                      sx={{ alignItems: 'center' }}
+                    >
                       <Chip
                         size="small"
                         variant="outlined"
                         label={formatStage(item.stage)}
                         sx={{ height: 18, fontSize: '0.68rem' }}
                       />
-                      <Typography variant="body2" sx={{ wordBreak: 'break-all' }}>
+                      <Typography
+                        variant="body2"
+                        sx={{ wordBreak: 'break-all' }}
+                      >
                         {item.node}
                       </Typography>
                     </Stack>
